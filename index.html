@@ -121,7 +121,8 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
   z-index:3;
   transform:translateX(-50%) rotate(-6deg);
   transform-origin:50% 55%;
-  overflow:visible;
+  overflow:hidden;
+  background:transparent;
 }
 #three-bouquet iframe{
   display:block;
@@ -129,6 +130,10 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
   height:100%;
   border:0;
   background:transparent;
+  /* The model includes a white display card. Multiply blends white away
+     so only the bouquet remains against the page's dark garden backdrop. */
+  mix-blend-mode:multiply;
+  filter:brightness(1.22) contrast(1.12) saturate(1.12);
 }
 #three-bouquet .bouquet-hotspot{
   position:absolute;
