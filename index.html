@@ -265,9 +265,12 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  <p class="model-credit">3D model by icecool · CC BY 4.0</p>
 </main>
 
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 (() => {
  const host=document.getElementById('three-bouquet'), canvas=document.getElementById('bouquet-canvas');
  if(!host||!canvas) return;
@@ -286,7 +289,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
   const center=box.getCenter(new THREE.Vector3()), size=box.getSize(new THREE.Vector3());
   model.position.sub(center); pivot.add(model); pivot.scale.setScalar(2.65/Math.max(size.x,size.y,size.z));
   pivot.rotation.set(0.13,-0.28,-0.09); ready=true; resize();
- },undefined,error=>{console.error('Bouquet model failed to load',error);host.dataset.modelError='true';});
+ },undefined,error=>{console.error('Bouquet model failed to load',error);host.dataset.modelError='true';const msg=document.createElement('div');msg.textContent='The bouquet is still loading. Please refresh in a moment.';msg.style.cssText='position:absolute;inset:45% 8% auto;text-align:center;color:#f7e8f4;font:14px sans-serif';host.appendChild(msg);});
  function resize(){
   const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.setSize(w,h,false);
