@@ -183,7 +183,7 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
   font:10px/1.5 Arial,sans-serif;
   opacity:.82;
 }
-.model-credit a{color:#d8bfd1;text-decoration:underline;text-underline-offset:2px}
+
 .sr-only{
   position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0,0,0,0);white-space:nowrap;border:0
@@ -191,6 +191,37 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
 @media(max-width:480px){
   #three-bouquet{width:100%;height:100%;transform:translateX(-50%) rotate(-5deg)}
   #three-bouquet .bouquet-hotspot{top:40%;width:48px;height:48px}
+}
+
+
+/* Transparent, minimal 3D bouquet presentation */
+#three-bouquet{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#three-bouquet iframe{
+  background:transparent!important;
+  mix-blend-mode:normal!important;
+  filter:none!important;
+}
+#three-bouquet .bouquet-hotspot{
+  width:76px!important;
+  height:76px!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  animation:none!important;
+  opacity:0!important;
+}
+#three-bouquet .bouquet-hotspot:before,
+#three-bouquet .bouquet-hotspot:after{display:none!important}
+.model-credit{
+  color:#8f8298;
+  font:9px/1.4 Arial,sans-serif;
+  opacity:.62;
+  text-align:center;
+  margin:3px auto 0;
 }
 
 </style>
@@ -221,8 +252,9 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
   <div class="halo"></div><div class="glow"></div>
   <div id="three-bouquet" aria-label="Interactive rotating 3D pink flower bouquet">
     <iframe
-      title="Rotating three-dimensional pink flower bouquet"
-      src="https://sketchfab.com/models/1f48b06038554535b6f39297d2208cfa/embed?autostart=1&autospin=0.16&ui_controls=0&ui_infos=0&ui_help=0&ui_settings=0&ui_watermark=0&transparent=1&dnt=1"
+      id="bouquet-frame"
+      title="Rotating three-dimensional flower bouquet"
+      src=""
       allow="autoplay; fullscreen; xr-spatial-tracking"
       allowfullscreen
       loading="eager"></iframe>
@@ -253,8 +285,9 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
   <button id="close" type="button">Close letter</button>
  </article>
  <p class="endnote">May every little wish find its way to you ✧</p>
- <p class="model-credit">3D bouquet model by <a href="https://sketchfab.com/3d-models/wrapped-flower-bouquet-1f48b06038554535b6f39297d2208cfa" target="_blank" rel="noopener noreferrer">ice on Sketchfab</a> · Creative Commons Attribution</p>
+ <p class="model-credit">3D model by icecool · CC BY 4.0</p>
 </main>
+<script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
 <script>
 (function(){
  const gate=document.getElementById('gate');
@@ -264,12 +297,93 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  const error=document.getElementById('error');
  const letter=document.getElementById('letter');
  const flower=document.getElementById('open-letter');
+ let bouquetStarted=false;
+ function recolorBouquetWrap(api){
+  api.getMaterialList(function(err,materials){
+   if(err||!Array.isArray(materials)) return;
+   const wrapPattern=/(wrap|wrapping|wrapper|paper|pack|sleeve|bag|cover|fold|foil|envelope)/i;
+   let targets=materials.filter(function(m){return wrapPattern.test((m.name||''));});
+   if(!targets.length){
+    const neutral=[];
+    materials.forEach(function(m){
+     const channels=m.channels||{};
+     ['AlbedoPBR','DiffusePBR','DiffuseColor'].forEach(function(key){
+      const ch=channels[key], color=ch&&ch.color;
+      if(Array.isArray(color)&&color.length>=3){
+       const hi=Math.max(color[0],color[1],color[2]);
+       const lo=Math.min(color[0],color[1],color[2]);
+       if(hi>.68&&(hi-lo)<.15) neutral.push(m);
+      }
+     });
+    });
+    targets=Array.from(new Set(neutral));
+    if(targets.length>2) targets=targets.sort(function(a,b){
+     const score=function(m){
+      const c=m.channels||{}, ch=c.AlbedoPBR||c.DiffusePBR||c.DiffuseColor||{};
+      const v=ch.color||[0,0,0]; return Math.min(v[0],v[1],v[2]);
+     };
+     return score(b)-score(a);
+    }).slice(0,1);
+   }
+   targets.forEach(function(material){
+    const channels=material.channels||{};
+    let changed=false;
+    ['AlbedoPBR','DiffusePBR','DiffuseColor'].forEach(function(key){
+     const channel=channels[key];
+     if(channel && channel.enable!==false){
+      channel.enable=true;
+      channel.color=[0.96,0.70,0.18];
+      if(channel.texture) delete channel.texture;
+      changed=true;
+     }
+    });
+    if(changed) api.setMaterial(material,function(){});
+   });
+  });
+ }
+ function startBouquetViewer(){
+  if(bouquetStarted) return;
+  bouquetStarted=true;
+  const frame=document.getElementById('bouquet-frame');
+  const modelId='1f48b06038554535b6f39297d2208cfa';
+  const fallback='https://sketchfab.com/models/'+modelId+'/embed?autostart=1&autospin=0.16&ui_controls=0&ui_infos=0&ui_help=0&ui_settings=0&ui_watermark=0&ui_watermark_link=0&transparent=1&dnt=1';
+  if(!window.Sketchfab){
+   frame.src=fallback;
+   frame.style.mixBlendMode='multiply';
+   return;
+  }
+  const client=new Sketchfab(frame);
+  client.init(modelId,{
+   autostart:1,
+   autospin:0.16,
+   transparent:1,
+   ui_controls:0,
+   ui_infos:0,
+   ui_help:0,
+   ui_settings:0,
+   ui_watermark:0,
+   ui_watermark_link:0,
+   dnt:1,
+   success:function(api){
+    api.start();
+    api.addEventListener('viewerready',function(){
+     try{api.setBackground({transparent:true},function(){});}catch(e){}
+     recolorBouquetWrap(api);
+    });
+   },
+   error:function(){
+    frame.src=fallback;
+    frame.style.mixBlendMode='multiply';
+   }
+  });
+ }
  function unlock(e){
   e.preventDefault();
   if(pass.value==='KandK'){
    gate.style.opacity='0';
    gate.style.visibility='hidden';
    garden.classList.add('show');
+   startBouquetViewer();
    setTimeout(function(){gate.style.display='none'},850);
   }else{
    error.textContent='That password is not quite right. Try again.';
@@ -286,6 +400,6 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  }
  document.getElementById('close').addEventListener('click',closeLetter);
 })();
-</script>\n<!-- Updated static site build -->\n
-
-</body>\n</html>\n
+</script>
+</body>
+</html>
