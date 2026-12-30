@@ -338,9 +338,17 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   fragmentShader:'varying vec2 vUv; uniform vec3 shadowColor; uniform float shadowOpacity; void main(){float d=length((vUv-vec2(0.5))*vec2(1.0,1.65));float edge=1.0-smoothstep(0.06,0.52,d);float alpha=edge*edge*shadowOpacity;gl_FragColor=vec4(shadowColor,alpha);}'
  });
 
- new GLTFLoader().load(
-  'https://cdn.mint.gg/owned-artifacts/cf393c1bc39dcb7fc12363a8bb69fa7e302248b030c7efda864f4322b05517da',
-  gltf=>{
+ const loader=new GLTFLoader();
+ const modelUrl='https://cdn.mint.gg/owned-artifacts/cf393c1bc39dcb7fc12363a8bb69fa7e302248b030c7efda864f4322b05517da';
+ fetch(modelUrl,{mode:'cors',credentials:'omit',cache:'force-cache'})
+  .then(response=>{
+   if(!response.ok) throw new Error('Model server returned HTTP '+response.status);
+   return response.arrayBuffer();
+  })
+  .then(buffer=>new Promise((resolve,reject)=>{
+   loader.parse(buffer,'https://cdn.mint.gg/owned-artifacts/',resolve,reject);
+  }))
+  .then(gltf=>{
    const model=gltf.scene;
    const box=new THREE.Box3().setFromObject(model);
    const center=box.getCenter(new THREE.Vector3());
@@ -384,17 +392,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
    ready=true;
    resize();
-  },
-  undefined,
-  error=>{
-   console.error('Bouquet model failed to load',error);
+  })
+  .catch(error=>{
+   console.error('Bouquet model failed to load or parse',error);
    host.dataset.modelError='true';
    const msg=document.createElement('div');
-   msg.textContent='The bouquet could not load. Please refresh the page.';
-   msg.style.cssText='position:absolute;inset:45% 8% auto;text-align:center;color:#f7e8f4;font:14px sans-serif';
+   msg.textContent='Bouquet loading error: '+(error && error.message ? error.message : 'please refresh the page');
+   msg.style.cssText='position:absolute;z-index:8;inset:45% 8% auto;text-align:center;color:#f7e8f4;font:14px sans-serif';
    host.appendChild(msg);
-  }
- );
+  });
 
  function resize(){
   const w=Math.max(1,host.clientWidth);
