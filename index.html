@@ -404,5 +404,41 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  document.getElementById('close').addEventListener('click',closeLetter);
 })();
 </script>
+
+<script>
+(function(){
+ const viewer=document.getElementById('bouquet-model');
+ const form=document.getElementById('login');
+ if(!viewer||!form) return;
+
+ // Let the bouquet respond gently to the phone's physical tilt.
+ // Keep the range very small so its flattering front view is preserved.
+ let sensorActive=false;
+ function startTilt(){
+  if(sensorActive) return;
+  sensorActive=true;
+  window.addEventListener('deviceorientation',function(event){
+   if(event.gamma===null || event.beta===null) return;
+   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+   const yaw=clamp(-18 + event.gamma*0.12,-23,-13);
+   const pitch=clamp(76 + (event.beta-45)*0.045,73,79);
+   viewer.cameraOrbit=yaw.toFixed(1)+'deg '+pitch.toFixed(1)+'deg auto';
+  },{passive:true});
+ }
+
+ form.addEventListener('submit',function(){
+  if(!window.isSecureContext) return;
+  if(typeof DeviceOrientationEvent!=='undefined' &&
+     typeof DeviceOrientationEvent.requestPermission==='function'){
+   DeviceOrientationEvent.requestPermission().then(function(state){
+    if(state==='granted') startTilt();
+   }).catch(function(){});
+  }else if('DeviceOrientationEvent' in window){
+   startTilt();
+  }
+ },{capture:true});
+})();
+</script>
+
 </body>
 </html>
