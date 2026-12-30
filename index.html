@@ -241,6 +241,28 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  opacity:.18;outline:2px solid #ffe9b2;border-radius:50%;
 }
 
+
+/* Subtle life without turning the bouquet away from its best side. */
+#three-bouquet #bouquet-model{
+ animation:bouquetGentleFloat 6.5s ease-in-out infinite;
+ transform-origin:50% 58%;
+}
+@keyframes bouquetGentleFloat{
+ 0%,100%{transform:translate3d(0,0,0)}
+ 50%{transform:translate3d(0,-7px,0)}
+}
+#three-bouquet .halo{
+ animation:bouquetHaloBreath 5.5s ease-in-out infinite;
+}
+@keyframes bouquetHaloBreath{
+ 0%,100%{opacity:.72;filter:blur(23px)}
+ 50%{opacity:1;filter:blur(29px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #three-bouquet #bouquet-model,
+ #three-bouquet .halo{animation:none!important}
+}
+
 </style>
 </head>
 <body>
