@@ -88,7 +88,7 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
 
 #three-bouquet{position:absolute;z-index:3;left:50%;top:0;width:min(440px,100%);height:410px;transform:translateX(-50%);touch-action:pan-y}
 #three-bouquet canvas{display:block;width:100%;height:100%;outline:none}
-.real-bouquet{display:block!important}
+.real-bouquet{display:none!important}
 .tap-hint{z-index:5}
 @media(max-width:480px){#three-bouquet{height:340px}}
 
@@ -195,8 +195,11 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
 
 
 /* Reliable local bouquet: no external viewer or white studio background. */
-#three-bouquet{display:none!important}
-.real-bouquet{display:block!important;z-index:3}
+#three-bouquet{display:block!important;z-index:3}
+#three-bouquet iframe{mix-blend-mode:normal!important;filter:none!important;background:transparent!important}
+#three-bouquet .bouquet-hotspot{position:absolute;z-index:8;left:50%;top:40%;width:76px;height:76px;transform:translate(-50%,-50%);border:0;background:transparent;opacity:0;cursor:pointer;touch-action:manipulation}
+#three-bouquet .bouquet-hotspot:focus-visible{opacity:.2;outline:2px solid #ffe9b2;border-radius:50%}
+.real-bouquet{display:none!important}
 .bouquet-paper svg path:first-of-type{fill:#e9b83f!important;stroke:#ffe5a0!important;stroke-width:2.5!important}
 .bouquet-paper svg path:nth-of-type(2){fill:#ffd76a!important;fill-opacity:.55!important}
 .bouquet-paper svg path:nth-of-type(3){fill:#b77c20!important;fill-opacity:.24!important}
@@ -233,6 +236,7 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  <p class="tap-hint">✧ Tap the tilted center flower to open your letter ✧</p>
  <div class="garden-scene" aria-label="A layered 3D bouquet of fifteen pixel-shaded tulips, wrapped in translucent florist paper and tied with a pink ribbon; the entire bouquet slowly rocks and rotates in perspective">
   <div class="halo"></div><div class="glow"></div>
+  <div id="three-bouquet" aria-label="Rotating artist-made 3D bouquet"><iframe id="bouquet-frame" title="Rotating 3D bouquet" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe><button id="open-letter" class="bouquet-hotspot" type="button" aria-label="Open your letter"><span class="sr-only">Open your letter</span></button></div>
   <div class="real-bouquet">
    <svg class="bouquet-stems" viewBox="0 0 360 390" aria-hidden="true"><defs><linearGradient id="leafTone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5ca83"/><stop offset=".48" stop-color="#548b60"/><stop offset="1" stop-color="#254e3c"/></linearGradient></defs>
    <path class="stemline" style="animation-delay:.2s" d="M180 330 Q116 245 50 78"/><path class="stemline" style="animation-delay:.28s" d="M180 330 Q130 230 86 51"/><path class="stemline" style="animation-delay:.36s" d="M180 330 Q145 205 126 34"/><path class="stemline" style="animation-delay:.44s" d="M180 330 Q165 200 170 25"/><path class="stemline" style="animation-delay:.52s" d="M180 330 Q195 200 214 38"/><path class="stemline" style="animation-delay:.6s" d="M180 330 Q230 230 254 58"/><path class="stemline" style="animation-delay:.68s" d="M180 330 Q250 245 291 86"/><path class="stemline" style="animation-delay:.76s" d="M180 330 Q115 245 72 121"/><path class="stemline" style="animation-delay:.84s" d="M180 330 Q140 235 112 102"/><path class="stemline" style="animation-delay:.92s" d="M180 330 Q160 220 158 91"/><path class="stemline" style="animation-delay:1s" d="M180 330 Q190 220 204 98"/><path class="stemline" style="animation-delay:1.08s" d="M180 330 Q220 245 247 119"/><path class="stemline" style="animation-delay:1.16s" d="M180 330 Q140 260 103 159"/><path class="stemline" style="animation-delay:1.24s" d="M180 330 Q165 250 153 147"/><path class="stemline" style="animation-delay:1.32s" d="M180 330 Q195 255 205 158"/>
@@ -259,6 +263,7 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  <p class="endnote">May every little wish find its way to you ✧</p>
  <p class="model-credit">3D model by icecool · CC BY 4.0</p>
 </main>
+<script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
 <script>
 (function(){
  const gate=document.getElementById('gate');
@@ -312,40 +317,38 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
    });
   });
  }
+ function hideStudioNodes(api){
+  const unwanted=/(^|[ _-])(background|backdrop|ground|floor|plane|studio|stage|platform|display.?stand|cyclorama)([ _-]|$)/i;
+  api.getNodeMap(function(err,nodeMap){
+   if(err||!nodeMap) return;
+   Object.keys(nodeMap).forEach(function(key){
+    const node=nodeMap[key];
+    if(node && unwanted.test(String(node.name||""))){
+     try{api.hide(node.instanceID,function(){});}catch(e){}
+    }
+   });
+  });
+ }
  function startBouquetViewer(){
   if(bouquetStarted) return;
   bouquetStarted=true;
-  const frame=document.getElementById('bouquet-frame');
-  const modelId='1f48b06038554535b6f39297d2208cfa';
-  const fallback='https://sketchfab.com/models/'+modelId+'/embed?autostart=1&autospin=0.16&ui_controls=0&ui_infos=0&ui_help=0&ui_settings=0&ui_watermark=0&ui_watermark_link=0&transparent=1&dnt=1';
-  if(!window.Sketchfab){
-   frame.src=fallback;
-   frame.style.mixBlendMode='multiply';
-   return;
-  }
+  const frame=document.getElementById("bouquet-frame");
+  const modelId="1f48b06038554535b6f39297d2208cfa";
+  if(!window.Sketchfab) return;
   const client=new Sketchfab(frame);
   client.init(modelId,{
-   autostart:1,
-   autospin:0.16,
-   transparent:1,
-   ui_controls:0,
-   ui_infos:0,
-   ui_help:0,
-   ui_settings:0,
-   ui_watermark:0,
-   ui_watermark_link:0,
-   dnt:1,
+   autostart:1,autospin:0.16,transparent:1,
+   ui_controls:0,ui_infos:0,ui_help:0,ui_settings:0,
+   ui_watermark:0,ui_watermark_link:0,dnt:1,
    success:function(api){
-    api.start();
-    api.addEventListener('viewerready',function(){
+    api.addEventListener("viewerready",function(){
      try{api.setBackground({transparent:true},function(){});}catch(e){}
+     hideStudioNodes(api);
      recolorBouquetWrap(api);
+     try{api.start();}catch(e){}
     });
    },
-   error:function(){
-    frame.src=fallback;
-    frame.style.mixBlendMode='multiply';
-   }
+   error:function(){frame.style.display="none";}
   });
  }
  function unlock(e){
