@@ -112,6 +112,82 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  #three-bouquet{height:100%;width:100%}
 }
 
+
+/* Artist-made 3D bouquet viewer */
+#three-bouquet{
+  top:0;
+  width:min(460px,100%);
+  height:100%;
+  z-index:3;
+  transform:translateX(-50%) rotate(-6deg);
+  transform-origin:50% 55%;
+  overflow:visible;
+}
+#three-bouquet iframe{
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+  background:transparent;
+}
+#three-bouquet .bouquet-hotspot{
+  position:absolute;
+  z-index:8;
+  left:50%;
+  top:40%;
+  width:54px;
+  height:54px;
+  transform:translate(-50%,-50%);
+  border:1px solid #ffe6efb8;
+  border-radius:50%;
+  background:radial-gradient(circle, #ffe8f22b 0 25%, #f5c4d214 52%, transparent 72%);
+  box-shadow:0 0 16px #ffd7e888, inset 0 0 15px #fff4;
+  cursor:pointer;
+  animation:bouquetHotspotPulse 2.4s ease-in-out infinite;
+  touch-action:manipulation;
+}
+#three-bouquet .bouquet-hotspot:before,
+#three-bouquet .bouquet-hotspot:after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#fff4df;
+  box-shadow:0 0 9px #fff0d8;
+  transform:translate(-50%,-50%);
+}
+#three-bouquet .bouquet-hotspot:after{
+  width:2px;
+  height:2px;
+  transform:translate(10px,-11px);
+}
+#three-bouquet .bouquet-hotspot:focus-visible{
+  outline:2px solid #fff2d7;
+  outline-offset:5px;
+}
+@keyframes bouquetHotspotPulse{
+  0%,100%{opacity:.62;box-shadow:0 0 12px #ffd7e866,inset 0 0 10px #fff3}
+  50%{opacity:1;box-shadow:0 0 25px #ffd7e8bb,inset 0 0 18px #fff6}
+}
+.model-credit{
+  margin:8px 0 0;
+  color:#95899f;
+  font:10px/1.5 Arial,sans-serif;
+  opacity:.82;
+}
+.model-credit a{color:#d8bfd1;text-decoration:underline;text-underline-offset:2px}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0
+}
+@media(max-width:480px){
+  #three-bouquet{width:100%;height:100%;transform:translateX(-50%) rotate(-5deg)}
+  #three-bouquet .bouquet-hotspot{top:40%;width:48px;height:48px}
+}
+
 </style>
 </head>
 <body>
@@ -134,11 +210,21 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  <div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div>
  <p class="topline">A small surprise, made with care</p>
  <h1 class="headline">A garden for a new beginning</h1>
- <p class="intro">Every flower has a little wish. Tap the glowing pixel flower in the middle when it blooms.</p>
+ <p class="intro">Every flower has a little wish. Watch the bouquet turn, then tap its center flower to open your letter.</p>
  <p class="tap-hint">✧ Tap the tilted center flower to open your letter ✧</p>
  <div class="garden-scene" aria-label="A layered 3D bouquet of fifteen pixel-shaded tulips, wrapped in translucent florist paper and tied with a pink ribbon; the entire bouquet slowly rocks and rotates in perspective">
   <div class="halo"></div><div class="glow"></div>
-  <div id="three-bouquet" aria-label="Interactive three-dimensional bouquet"></div>
+  <div id="three-bouquet" aria-label="Interactive rotating 3D pink flower bouquet">
+    <iframe
+      title="Rotating three-dimensional pink flower bouquet"
+      src="https://sketchfab.com/models/1f48b06038554535b6f39297d2208cfa/embed?autostart=1&autospin=0.16&ui_controls=0&ui_infos=0&ui_help=0&ui_settings=0&ui_watermark=0&transparent=1&dnt=1"
+      allow="autoplay; fullscreen; xr-spatial-tracking"
+      allowfullscreen
+      loading="eager"></iframe>
+    <button id="open-letter" class="bouquet-hotspot" type="button" aria-label="Tap the center flower to open your letter">
+      <span class="sr-only">Open your letter</span>
+    </button>
+   </div>
   <div class="real-bouquet">
    <svg class="bouquet-stems" viewBox="0 0 360 390" aria-hidden="true"><defs><linearGradient id="leafTone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5ca83"/><stop offset=".48" stop-color="#548b60"/><stop offset="1" stop-color="#254e3c"/></linearGradient></defs>
    <path class="stemline" style="animation-delay:.2s" d="M180 330 Q116 245 50 78"/><path class="stemline" style="animation-delay:.28s" d="M180 330 Q130 230 86 51"/><path class="stemline" style="animation-delay:.36s" d="M180 330 Q145 205 126 34"/><path class="stemline" style="animation-delay:.44s" d="M180 330 Q165 200 170 25"/><path class="stemline" style="animation-delay:.52s" d="M180 330 Q195 200 214 38"/><path class="stemline" style="animation-delay:.6s" d="M180 330 Q230 230 254 58"/><path class="stemline" style="animation-delay:.68s" d="M180 330 Q250 245 291 86"/><path class="stemline" style="animation-delay:.76s" d="M180 330 Q115 245 72 121"/><path class="stemline" style="animation-delay:.84s" d="M180 330 Q140 235 112 102"/><path class="stemline" style="animation-delay:.92s" d="M180 330 Q160 220 158 91"/><path class="stemline" style="animation-delay:1s" d="M180 330 Q190 220 204 98"/><path class="stemline" style="animation-delay:1.08s" d="M180 330 Q220 245 247 119"/><path class="stemline" style="animation-delay:1.16s" d="M180 330 Q140 260 103 159"/><path class="stemline" style="animation-delay:1.24s" d="M180 330 Q165 250 153 147"/><path class="stemline" style="animation-delay:1.32s" d="M180 330 Q195 255 205 158"/>
@@ -162,6 +248,7 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
   <button id="close" type="button">Close letter</button>
  </article>
  <p class="endnote">May every little wish find its way to you ✧</p>
+ <p class="model-credit">3D bouquet model by <a href="https://sketchfab.com/3d-models/wrapped-flower-bouquet-1f48b06038554535b6f39297d2208cfa" target="_blank" rel="noopener noreferrer">ice on Sketchfab</a> · Creative Commons Attribution</p>
 </main>
 <script>
 (function(){
@@ -195,118 +282,5 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  document.getElementById('close').addEventListener('click',closeLetter);
 })();
 </script>\n<!-- Updated static site build -->\n
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-(() => {
- const host=document.getElementById('three-bouquet'); if(!host)return;
- const scene=new THREE.Scene();
- const camera=new THREE.PerspectiveCamera(34,1,.1,100);
- camera.position.set(0,5.0,18.5); camera.lookAt(0,3.55,0);
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
- renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- host.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xffe9e8,0x263b31,1.65));
- const key=new THREE.DirectionalLight(0xffe5d8,3.2);key.position.set(-5,10,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=10;key.shadow.camera.bottom=-5;key.shadow.bias=-.0002;scene.add(key);
- const fill=new THREE.DirectionalLight(0xd9c9ff,1.15);fill.position.set(5,6,-5);scene.add(fill);
- const rim=new THREE.PointLight(0xffb9d0,24,20);rim.position.set(1,6,5);scene.add(rim);
- function makeTexture(base,light,dark){
-  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
-  for(let i=0;i<4300;i++){x.globalAlpha=.025+Math.random()*.075;x.fillStyle=Math.random()>.52?light:dark;x.fillRect(Math.random()*256,Math.random()*256,1,1+Math.random()*2)}
-  x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
- }
- const petalTex=makeTexture('#d88ca7','#fff1f4','#82445c');
- const paperTex=makeTexture('#eee5df','#ffffff','#9e8e8a');
- const bouquet=new THREE.Group();scene.add(bouquet);
- const hitTargets=[];
- const roseColors=[0xd8799a,0xeaa0b6,0xc58acb,0xe7b7bd,0xd96583,0xe6a5a1,0xc991b6];
- const stemMat=new THREE.MeshStandardMaterial({color:0x315b3e,roughness:.78});
- const leafMat=new THREE.MeshPhysicalMaterial({color:0x386b48,roughness:.5,clearcoat:.35,side:THREE.DoubleSide});
- const goldCenter=new THREE.MeshStandardMaterial({color:0xb77b43,roughness:.7});
- function makePetalGeometry(width,height,cup){
-  const v=[],uv=[],idx=[],rows=22,cols=14;
-  for(let i=0;i<=rows;i++){const t=i/rows;for(let j=0;j<=cols;j++){
-   const u=j/cols*2-1;const w=width*Math.pow(Math.sin(Math.PI*t*.94),.62)*(1-.12*t);
-   const x=u*w, y=t*height, z=cup*(u*u*.8-.28)+.12*Math.sin(Math.PI*t)+.05*t*t;
-   v.push(x,y,z);uv.push(j/cols,t);
-  }}
-  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const n=i*(cols+1)+j;idx.push(n,n+cols+1,n+1,n+1,n+cols+1,n+cols+2)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
- }
- function makeRose(color,scale=1){
-  const rose=new THREE.Group();
-  const outerGeo=makePetalGeometry(.39,.86,.14),midGeo=makePetalGeometry(.32,.78,.12),innerGeo=makePetalGeometry(.25,.66,.1);
-  const base=new THREE.Color(color);
-  [[8,.82,.0],[7,.68,.16],[6,.53,.32],[5,.39,.48]].forEach(([count,size,offset],layer)=>{
-   const mat=new THREE.MeshPhysicalMaterial({color:base.clone().multiplyScalar(1+(layer-1.5)*.075),roughness:.39,clearcoat:.28,clearcoatRoughness:.42,bumpMap:petalTex,bumpScale:.012,side:THREE.DoubleSide});
-   const geo=layer===0?outerGeo:layer===1?midGeo:innerGeo;
-   for(let i=0;i<count;i++){
-    const p=new THREE.Mesh(geo,mat);const a=i/count*Math.PI*2+offset;
-    p.rotation.y=-a+Math.PI/2;p.rotation.z=(layer%2?-.08:.035);
-    p.position.set(Math.cos(a)*(.12+layer*.035),layer*.105,Math.sin(a)*(.12+layer*.035));
-    p.scale.setScalar(size);p.castShadow=true;p.receiveShadow=true;rose.add(p);
-   }
-  });
-  const core=new THREE.Mesh(new THREE.SphereGeometry(.19,24,18),new THREE.MeshPhysicalMaterial({color:base.clone().multiplyScalar(.72),roughness:.42,clearcoat:.3}));
-  core.scale.set(.85,.9,.85);core.position.y=.36;rose.add(core);
-  rose.scale.setScalar(scale);return rose;
- }
- // A hand-tied dome arrangement: varied head heights and overlapping roses.
- const flowers=[
-  [-1.72,6.0,-.25,0,.78],[-1.08,6.65,-.45,1,.83],[-.35,7.0,-.52,2,.88],[.45,7.02,-.48,3,.88],[1.2,6.62,-.35,4,.84],[1.78,5.98,-.15,5,.78],
-  [-1.36,5.25,.25,6,.86],[-.62,5.72,.43,0,.94],[.18,5.86,.5,1,.98],[.98,5.55,.38,2,.9],[1.55,5.05,.22,3,.84],[-.78,4.65,.62,4,.83],[.15,4.78,.68,5,.9],[1.0,4.62,.55,6,.82]
- ];
- flowers.forEach(([x,y,z,c,s],i)=>{
-  const rose=makeRose(roseColors[c],s);rose.position.set(x,y,z);rose.rotation.x=-.12+(i%3)*.07;rose.rotation.z=(x*.035);bouquet.add(rose);hitTargets.push(rose);
-  const end=new THREE.Vector3(x,y-.35,z*.55);
-  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(x*.52,1.0,-.2),new THREE.Vector3(x*.4,2.4,-.1),new THREE.Vector3(x*.2,3.7,z*.25),end]);
-  const stem=new THREE.Mesh(new THREE.TubeGeometry(curve,28,.035,8,false),stemMat);stem.castShadow=true;bouquet.add(stem);
-  // Long, pointed leaves with a raised central vein.
-  for(let j=0;j<2;j++){
-   const leaf=new THREE.Group();const side=j===0?-1:1;
-   const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(side*.28,.42,side*.82,.68);shape.quadraticCurveTo(side*.55,.12,0,0);
-   const geom=new THREE.ShapeGeometry(shape,16);const mesh=new THREE.Mesh(geom,leafMat);mesh.rotation.x=-.25;mesh.position.set(x*.36,1.65+j*.48,-.1);mesh.scale.set(.85,.85,.85);mesh.castShadow=true;leaf.add(mesh);
-   const veinCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,.012),new THREE.Vector3(side*.28,.2,.03),new THREE.Vector3(side*.78,.64,.01)]);
-   const vein=new THREE.Mesh(new THREE.TubeGeometry(veinCurve,12,.009,5,false),new THREE.MeshStandardMaterial({color:0x73966a,roughness:.8}));leaf.add(vein);bouquet.add(leaf);
-  }
- });
- // Sculpted layered wrap: tapered paper cone plus overlapping folded front panels.
- const wrapMat=new THREE.MeshPhysicalMaterial({color:0xf1e8e4,map:paperTex,roughness:.68,metalness:0,transparent:true,opacity:.96,side:THREE.DoubleSide,clearcoat:.12});
- const wrapGeo=(()=>{const v=[],uv=[],ix=[],rows=28,cols=64;for(let j=0;j<=rows;j++){const t=j/rows,y=t*4.05;const radius=.78+1.22*Math.pow(t,.82);for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2;const pleat=1+.025*Math.cos(a*8);v.push(Math.cos(a)*radius*pleat,y,Math.sin(a)*radius*.62*pleat);uv.push(i/cols,t)}}for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const n=j*(cols+1)+i;ix.push(n,n+cols+1,n+1,n+1,n+cols+1,n+cols+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g})();const wrap=new THREE.Mesh(wrapGeo,wrapMat);wrap.position.set(0,.72,.12);wrap.rotation.y=.08;wrap.castShadow=true;bouquet.add(wrap);
- const foldMat=new THREE.MeshStandardMaterial({color:0xfff8f1,map:paperTex,roughness:.78,transparent:true,opacity:.62,side:THREE.DoubleSide});
- for(let i=0;i<0;i++){
-  const panel=new THREE.Mesh(new THREE.ConeGeometry(2.0,4.35,3,1,true),foldMat);panel.position.set(0,2.75,.15);panel.rotation.y=i*Math.PI*2/3+.2;panel.castShadow=true;bouquet.add(panel);
- }
- // Paper collar and fine edge detail.
- const collar=new THREE.Mesh(new THREE.TorusGeometry(.82,.055,12,64),new THREE.MeshStandardMaterial({color:0xf9f0e9,roughness:.75}));collar.position.set(0,4.48,.1);collar.rotation.x=Math.PI/2;bouquet.add(collar);
- // Wide satin bow with sculpted loops and tapered tails.
- const satin=new THREE.MeshPhysicalMaterial({color:0xc96c8b,roughness:.24,metalness:.04,clearcoat:1,clearcoatRoughness:.18,side:THREE.DoubleSide});
- const knot=new THREE.Mesh(new THREE.SphereGeometry(.19,24,16),satin);knot.position.set(0,1.18,1.63);bouquet.add(knot);
- for(const side of [-1,1]){
-  const loopCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,1.2,1.6),new THREE.Vector3(side*.42,1.62,1.64),new THREE.Vector3(side*.88,1.48,1.56),new THREE.Vector3(side*.72,1.12,1.6),new THREE.Vector3(side*.12,1.12,1.62)]);
-  const loop=new THREE.Mesh(new THREE.TubeGeometry(loopCurve,40,.09,12,false),satin);loop.castShadow=true;bouquet.add(loop);
-  const tailCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(side*.12,1.08,1.62),new THREE.Vector3(side*.27,.78,1.68),new THREE.Vector3(side*.42,.35,1.72),new THREE.Vector3(side*.32,.08,1.74)]);
-  const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,28,.095,12,false),satin);tail.castShadow=true;bouquet.add(tail);
- }
- const shadow=new THREE.Mesh(new THREE.PlaneGeometry(8,5),new THREE.ShadowMaterial({opacity:.2}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;shadow.receiveShadow=true;scene.add(shadow);
- bouquet.position.y=-.12;bouquet.scale.setScalar(.88);
- let targetY=-.28,targetX=-.12,drag=false,lastX=0,lastY=0;
- renderer.domElement.style.cursor='grab';
- renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.style.cursor='grabbing';renderer.domElement.setPointerCapture(e.pointerId)});
- renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;targetY+=(e.clientX-lastX)*.009;targetX+=(e.clientY-lastY)*.008;targetX=Math.max(-.62,Math.min(.38,targetX));lastX=e.clientX;lastY=e.clientY});
- const release=()=>{drag=false;renderer.domElement.style.cursor='grab'};renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointercancel',release);
- const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
- renderer.domElement.addEventListener('click',e=>{
-  pointer.x=(e.offsetX/renderer.domElement.clientWidth)*2-1;pointer.y=-(e.offsetY/renderer.domElement.clientHeight)*2+1;raycaster.setFromCamera(pointer,camera);
-  if(raycaster.intersectObjects([hitTargets[8]],true).length){const letter=document.getElementById('letter');letter.classList.add('open');letter.scrollIntoView({behavior:'smooth',block:'start'});}
- });
- function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
- new ResizeObserver(resize).observe(host);resize();
- const clock=new THREE.Clock();
- function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();if(!drag){targetY=-.28+Math.sin(t*.34)*.10;targetX=-.12+Math.sin(t*.5)*.012}bouquet.rotation.y+=(targetY-bouquet.rotation.y)*.075;bouquet.rotation.x+=(targetX-bouquet.rotation.x)*.075;bouquet.rotation.z=-.2+Math.sin(t*.4)*.01;renderer.render(scene,camera)}
- frame();
-})();
-</script>
+
 </body>\n</html>\n
