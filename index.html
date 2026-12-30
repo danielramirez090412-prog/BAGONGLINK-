@@ -220,6 +220,27 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
 #three-bouquet #open-letter{z-index:4}
 .model-credit{display:none!important}
 
+
+/* Stable 3D model viewer: transparent, minimal, and mobile friendly. */
+#three-bouquet{isolation:isolate;background:transparent!important;overflow:hidden}
+#three-bouquet #bouquet-model{
+ position:absolute;inset:0;display:block;width:100%;height:100%;
+ background:transparent!important;--poster-color:transparent;
+ --progress-bar-color:transparent;--progress-mask:transparent;
+ pointer-events:none;
+}
+#three-bouquet #bouquet-model::part(default-progress-bar){display:none}
+#three-bouquet #bouquet-model::part(default-ar-button),
+#three-bouquet #bouquet-model::part(default-exit-webxr-button){display:none}
+#three-bouquet #open-letter{
+ position:absolute;z-index:10;left:50%;top:39%;width:82px;height:94px;
+ transform:translate(-50%,-50%);border:0;background:transparent;
+ opacity:0;cursor:pointer;touch-action:manipulation;
+}
+#three-bouquet #open-letter:focus-visible{
+ opacity:.18;outline:2px solid #ffe9b2;border-radius:50%;
+}
+
 </style>
 </head>
 <body>
@@ -246,7 +267,26 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  <p class="tap-hint">✧ Tap the tilted center flower to open your letter ✧</p>
  <div class="garden-scene" aria-label="A layered 3D bouquet of fifteen pixel-shaded tulips, wrapped in translucent florist paper and tied with a pink ribbon; the entire bouquet slowly rocks and rotates in perspective">
   <div class="halo"></div><div class="glow"></div>
-  <div id="three-bouquet" aria-label="Transparent 3D rose bouquet"><canvas id="bouquet-canvas" aria-label="Slowly rotating 3D rose bouquet"></canvas><button id="open-letter" class="bouquet-hotspot" type="button" aria-label="Open your letter"><span class="sr-only">Open your letter</span></button></div>
+  <div id="three-bouquet" aria-label="Transparent 3D rose bouquet">
+  <model-viewer id="bouquet-model"
+    src="https://cdn.mint.gg/owned-artifacts/cf393c1bc39dcb7fc12363a8bb69fa7e302248b030c7efda864f4322b05517da"
+    alt="A full bouquet of roses wrapped in paper"
+    loading="eager"
+    reveal="auto"
+    auto-rotate
+    auto-rotate-delay="0"
+    rotation-per-second="12deg"
+    camera-orbit="24deg 72deg auto"
+    field-of-view="32deg"
+    interaction-prompt="none"
+    environment-image="neutral"
+    exposure="1.12"
+    shadow-intensity="0.65"
+    shadow-softness="0.9"
+    style="width:100%;height:100%;background-color:transparent;--poster-color:transparent;">
+  </model-viewer>
+  <button id="open-letter" class="bouquet-hotspot" type="button" aria-label="Open your letter"><span class="sr-only">Open your letter</span></button>
+</div>
   <div class="real-bouquet">
    <svg class="bouquet-stems" viewBox="0 0 360 390" aria-hidden="true"><defs><linearGradient id="leafTone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5ca83"/><stop offset=".48" stop-color="#548b60"/><stop offset="1" stop-color="#254e3c"/></linearGradient></defs>
    <path class="stemline" style="animation-delay:.2s" d="M180 330 Q116 245 50 78"/><path class="stemline" style="animation-delay:.28s" d="M180 330 Q130 230 86 51"/><path class="stemline" style="animation-delay:.36s" d="M180 330 Q145 205 126 34"/><path class="stemline" style="animation-delay:.44s" d="M180 330 Q165 200 170 25"/><path class="stemline" style="animation-delay:.52s" d="M180 330 Q195 200 214 38"/><path class="stemline" style="animation-delay:.6s" d="M180 330 Q230 230 254 58"/><path class="stemline" style="animation-delay:.68s" d="M180 330 Q250 245 291 86"/><path class="stemline" style="animation-delay:.76s" d="M180 330 Q115 245 72 121"/><path class="stemline" style="animation-delay:.84s" d="M180 330 Q140 235 112 102"/><path class="stemline" style="animation-delay:.92s" d="M180 330 Q160 220 158 91"/><path class="stemline" style="animation-delay:1s" d="M180 330 Q190 220 204 98"/><path class="stemline" style="animation-delay:1.08s" d="M180 330 Q220 245 247 119"/><path class="stemline" style="animation-delay:1.16s" d="M180 330 Q140 260 103 159"/><path class="stemline" style="animation-delay:1.24s" d="M180 330 Q165 250 153 147"/><path class="stemline" style="animation-delay:1.32s" d="M180 330 Q195 255 205 158"/>
@@ -273,164 +313,39 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  
 </main>
 
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-(() => {
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+<script>
+(function(){
  const host=document.getElementById('three-bouquet');
- const canvas=document.getElementById('bouquet-canvas');
- if(!host||!canvas) return;
+ const viewer=document.getElementById('bouquet-model');
+ if(!host||!viewer) return;
 
- const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
- renderer.setClearColor(0x000000,0);
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.08;
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ function showModelError(message){
+  if(host.querySelector('.bouquet-load-error')) return;
+  host.dataset.modelError='true';
+  const notice=document.createElement('div');
+  notice.className='bouquet-load-error';
+  notice.textContent=message;
+  notice.style.cssText='position:absolute;z-index:9;left:8%;right:8%;top:48%;transform:translateY(-50%);text-align:center;color:#f7e8f4;font:13px/1.5 Arial,sans-serif;text-shadow:0 2px 12px #080510;padding:10px 14px;border-radius:12px;background:#17132188;pointer-events:none';
+  host.appendChild(notice);
+ }
 
- const scene=new THREE.Scene();
- const camera=new THREE.PerspectiveCamera(34,1,0.1,100);
- camera.position.set(0,0.02,4.95);
-
- // A soft studio environment gives petals and wrapping believable highlights.
- const pmrem=new THREE.PMREMGenerator(renderer);
- const room=new RoomEnvironment();
- const environment=pmrem.fromScene(room,0.04);
- scene.environment=environment.texture;
- pmrem.dispose();
-
- scene.add(new THREE.HemisphereLight(0xffe8f2,0x241a32,1.8));
- const key=new THREE.DirectionalLight(0xffe6d2,3.1);
- key.position.set(-3.5,5,5);
- key.castShadow=true;
- key.shadow.mapSize.set(1024,1024);
- key.shadow.camera.near=0.1;
- key.shadow.camera.far=18;
- key.shadow.bias=-0.00015;
- key.shadow.normalBias=0.025;
- scene.add(key);
- const fill=new THREE.DirectionalLight(0xcbb9ff,1.5);
- fill.position.set(4,1,-3);
- scene.add(fill);
- const rim=new THREE.PointLight(0xffc9dc,11,12);
- rim.position.set(0,2,2.5);
- scene.add(rim);
- const warmBounce=new THREE.PointLight(0xffd6a6,5,9);
- warmBounce.position.set(-2,-1,2);
- scene.add(warmBounce);
-
- const pivot=new THREE.Group();
- scene.add(pivot);
- let ready=false;
-
- // A feathered contact shadow adds depth without introducing a floor or background.
- const shadowMaterial=new THREE.ShaderMaterial({
-  transparent:true,
-  depthWrite:false,
-  uniforms:{shadowColor:{value:new THREE.Color(0x090511)},shadowOpacity:{value:0.34}},
-  vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'varying vec2 vUv; uniform vec3 shadowColor; uniform float shadowOpacity; void main(){float d=length((vUv-vec2(0.5))*vec2(1.0,1.65));float edge=1.0-smoothstep(0.06,0.52,d);float alpha=edge*edge*shadowOpacity;gl_FragColor=vec4(shadowColor,alpha);}'
+ viewer.addEventListener('load',function(){
+  host.dataset.modelReady='true';
+  const notice=host.querySelector('.bouquet-load-error');
+  if(notice) notice.remove();
  });
 
- const loader=new GLTFLoader();
- const modelUrl='https://cdn.mint.gg/owned-artifacts/cf393c1bc39dcb7fc12363a8bb69fa7e302248b030c7efda864f4322b05517da';
- fetch(modelUrl,{mode:'cors',credentials:'omit',cache:'force-cache'})
-  .then(response=>{
-   if(!response.ok) throw new Error('Model server returned HTTP '+response.status);
-   return response.arrayBuffer();
-  })
-  .then(buffer=>new Promise((resolve,reject)=>{
-   loader.parse(buffer,'https://cdn.mint.gg/owned-artifacts/',resolve,reject);
-  }))
-  .then(gltf=>{
-   const model=gltf.scene;
-   const box=new THREE.Box3().setFromObject(model);
-   const center=box.getCenter(new THREE.Vector3());
-   const size=box.getSize(new THREE.Vector3());
-   model.position.sub(center);
+ viewer.addEventListener('error',function(){
+  showModelError('The 3D bouquet could not load. Please check your connection and refresh.');
+ });
 
-   model.traverse(node=>{
-    if(!node.isMesh) return;
-    node.castShadow=true;
-    node.receiveShadow=true;
-    const polishMaterial=material=>{
-     if(!material) return material;
-     const physical=new THREE.MeshPhysicalMaterial();
-     physical.copy(material);
-     // Restrained reflections look more natural than the source's fully metallic setting.
-     physical.metalness=0.055;
-     physical.roughness=0.7;
-     physical.clearcoat=0.18;
-     physical.clearcoatRoughness=0.58;
-     physical.sheen=0.18;
-     physical.sheenColor.set(0xf3b9ce);
-     physical.envMapIntensity=0.72;
-     physical.needsUpdate=true;
-     return physical;
-    };
-    node.material=Array.isArray(node.material)?node.material.map(polishMaterial):polishMaterial(node.material);
-    if(node.geometry && !node.geometry.attributes.normal) node.geometry.computeVertexNormals();
-   });
-
-   pivot.add(model);
-   const modelScale=2.58/Math.max(size.x,size.y,size.z);
-   pivot.scale.setScalar(modelScale);
-   pivot.rotation.set(0.16,-0.3,-0.1);
-
-   const shadowWidth=Math.max(1.45,size.x*modelScale*1.12);
-   const shadowDepth=Math.max(0.5,size.z*modelScale*0.82);
-   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(shadowWidth,shadowDepth),shadowMaterial);
-   shadow.position.set(0,-size.y*modelScale*0.49-0.035,-0.72);
-   shadow.renderOrder=0;
-   scene.add(shadow);
-
-   ready=true;
-   resize();
-  })
-  .catch(error=>{
-   console.error('Bouquet model failed to load or parse',error);
-   host.dataset.modelError='true';
-   const msg=document.createElement('div');
-   msg.textContent='Bouquet loading error: '+(error && error.message ? error.message : 'please refresh the page');
-   msg.style.cssText='position:absolute;z-index:8;inset:45% 8% auto;text-align:center;color:#f7e8f4;font:14px sans-serif';
-   host.appendChild(msg);
-  });
-
- function resize(){
-  const w=Math.max(1,host.clientWidth);
-  const h=Math.max(1,host.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
-  renderer.setSize(w,h,false);
-  camera.aspect=w/h;
-  camera.position.z=w<480?4.95:4.55;
-  camera.updateProjectionMatrix();
- }
- if('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
- else window.addEventListener('resize',resize,{passive:true});
- resize();
-
- // The entire bouquet makes one slow turn while keeping a graceful tilted pose.
- window.startBouquetViewer=()=>{};
- const clock=new THREE.Clock();
- function animate(){
-  requestAnimationFrame(animate);
-  const t=clock.getElapsedTime();
-  if(ready){
-   pivot.rotation.y=-0.3+t*0.17+Math.sin(t*0.22)*0.035;
-   pivot.rotation.x=0.16+Math.sin(t*0.25)*0.025;
-   pivot.rotation.z=-0.1+Math.sin(t*0.24)*0.018;
-   pivot.position.y=Math.sin(t*0.62)*0.022;
-   pivot.position.x=Math.sin(t*0.31)*0.012;
+ // Give the component time to register and load on slower mobile connections.
+ window.setTimeout(function(){
+  if(!customElements.get('model-viewer')){
+   showModelError('The 3D viewer could not start. Please refresh the page.');
   }
-  renderer.render(scene,camera);
- }
- animate();
+ },20000);
 })();
 </script>
 
