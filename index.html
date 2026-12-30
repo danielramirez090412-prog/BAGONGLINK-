@@ -202,8 +202,9 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
 }
 #three-bouquet iframe{
   background:transparent!important;
-  mix-blend-mode:normal!important;
-  filter:none!important;
+  /* Remove any baked-in white studio backdrop from the embedded render. */
+  mix-blend-mode:multiply!important;
+  filter:contrast(1.04) saturate(1.08)!important;
 }
 #three-bouquet .bouquet-hotspot{
   width:76px!important;
