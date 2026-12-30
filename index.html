@@ -85,6 +85,12 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
 @keyframes hint{to{opacity:.85}}
 @media(max-width:480px){.garden-scene{height:340px}.t1{margin-left:-118px}.t2{margin-left:-75px}.t4{margin-left:17px}.t5{margin-left:58px}.stem.s1{--x:-90px}.stem.s2{--x:-48px}.stem.s4{--x:48px}.stem.s5{--x:90px}.tulip.main{bottom:255px}.t3{bottom:255px}.t2,.t4{bottom:215px}.t1,.t5{bottom:165px}.gate-card{padding:30px 21px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+#three-bouquet{position:absolute;z-index:3;left:50%;top:0;width:min(440px,100%);height:410px;transform:translateX(-50%);touch-action:pan-y}
+#three-bouquet canvas{display:block;width:100%;height:100%;outline:none}
+.real-bouquet{display:none!important}
+.tap-hint{z-index:5}
+@media(max-width:480px){#three-bouquet{height:340px}}
 </style>
 </head>
 <body>
@@ -110,6 +116,7 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  <p class="intro">Every flower has a little wish. Tap the glowing pixel flower in the middle when it blooms.</p>
  <div class="garden-scene" aria-label="A layered 3D bouquet of fifteen pixel-shaded tulips, wrapped in translucent florist paper and tied with a pink ribbon; the entire bouquet slowly rocks and rotates in perspective">
   <div class="halo"></div><div class="glow"></div>
+  <div id="three-bouquet" aria-label="Interactive three-dimensional bouquet"></div>
   <div class="real-bouquet">
    <svg class="bouquet-stems" viewBox="0 0 360 390" aria-hidden="true"><defs><linearGradient id="leafTone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5ca83"/><stop offset=".48" stop-color="#548b60"/><stop offset="1" stop-color="#254e3c"/></linearGradient></defs>
    <path class="stemline" style="animation-delay:.2s" d="M180 330 Q116 245 50 78"/><path class="stemline" style="animation-delay:.28s" d="M180 330 Q130 230 86 51"/><path class="stemline" style="animation-delay:.36s" d="M180 330 Q145 205 126 34"/><path class="stemline" style="animation-delay:.44s" d="M180 330 Q165 200 170 25"/><path class="stemline" style="animation-delay:.52s" d="M180 330 Q195 200 214 38"/><path class="stemline" style="animation-delay:.6s" d="M180 330 Q230 230 254 58"/><path class="stemline" style="animation-delay:.68s" d="M180 330 Q250 245 291 86"/><path class="stemline" style="animation-delay:.76s" d="M180 330 Q115 245 72 121"/><path class="stemline" style="animation-delay:.84s" d="M180 330 Q140 235 112 102"/><path class="stemline" style="animation-delay:.92s" d="M180 330 Q160 220 158 91"/><path class="stemline" style="animation-delay:1s" d="M180 330 Q190 220 204 98"/><path class="stemline" style="animation-delay:1.08s" d="M180 330 Q220 245 247 119"/><path class="stemline" style="animation-delay:1.16s" d="M180 330 Q140 260 103 159"/><path class="stemline" style="animation-delay:1.24s" d="M180 330 Q165 250 153 147"/><path class="stemline" style="animation-delay:1.32s" d="M180 330 Q195 255 205 158"/>
@@ -164,4 +171,87 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  flower.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter();}});
  document.getElementById('close').addEventListener('click',closeLetter);
 })();
-</script>\n<!-- Updated static site build -->\n</body>\n</html>\n
+</script>\n<!-- Updated static site build -->\n
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+(() => {
+ const host=document.getElementById('three-bouquet');
+ if(!host)return;
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(34,1,.1,100);
+ camera.position.set(0,4.8,13.5); camera.lookAt(0,3.1,0);
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.22;
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ host.appendChild(renderer.domElement);
+ const ambient=new THREE.HemisphereLight(0xffe9ef,0x243326,2.1);scene.add(ambient);
+ const key=new THREE.DirectionalLight(0xffe3d4,3.4);key.position.set(-4,8,7);scene.add(key);
+ const rim=new THREE.PointLight(0xd6b6ff,65,18);rim.position.set(4,5,-3);scene.add(rim);
+ const bouquet=new THREE.Group();scene.add(bouquet);
+ const flowerTargets=[];
+ const palette=[0xdca9ed,0xf18eae,0xf1cf83,0xe9918b,0xeec071,0xc8a1e7,0xf5a9bf];
+ const petalGeo=new THREE.SphereGeometry(1,12,10);
+ const stemMat=new THREE.MeshStandardMaterial({color:0x3e7950,roughness:.83});
+ const leafMat=new THREE.MeshStandardMaterial({color:0x477e52,roughness:.74});
+ const centerMat=new THREE.MeshStandardMaterial({color:0xe9b85e,roughness:.58});
+ const petalMat=c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.42,metalness:0,clearcoat:.22,clearcoatRoughness:.35,side:THREE.DoubleSide});
+ const positions=[[-2.1,5.8,-.2],[-1.45,6.5,-.5],[-.72,6.9,-.4],[0,7.15,-.7],[.78,6.85,-.4],[1.5,6.35,-.3],[2.1,5.8,-.1],[-1.8,4.9,.3],[-.95,5.45,.4],[-.15,5.65,.5],[.72,5.45,.4],[1.6,4.9,.3],[-1.15,4.15,.7],[0,4.45,.8],[1.15,4.15,.7]];
+ const stemBase=new THREE.Vector3(0,.6,.15);
+ positions.forEach((p,i)=>{
+   const [x,y,z]=p,flower=new THREE.Group();flower.position.set(x,y,z);bouquet.add(flower);
+   const color=palette[i%palette.length],mat=petalMat(color);
+   for(let k=0;k<6;k++){
+    const a=k*Math.PI/3;
+    const petal=new THREE.Mesh(petalGeo,mat);
+    petal.scale.set(.29,.66,.19);
+    petal.position.set(Math.cos(a)*.22,.03+Math.sin(k*1.7)*.025,Math.sin(a)*.22);
+    petal.rotation.z=-Math.cos(a)*.25;
+    petal.rotation.x=Math.sin(a)*.25;
+    flower.add(petal);
+   }
+   const heart=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),centerMat);heart.position.y=.1;heart.scale.set(1,.65,1);flower.add(heart);
+   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,Math.max(1.5,y-1.2),8),stemMat);
+   stem.position.set(x/2,(y+1.2)/2,z*.5-.05);stem.rotation.z=-x*.08;bouquet.add(stem);
+   for(let j=0;j<2;j++){
+    const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),leafMat);
+    leaf.scale.set(.18,.72,.1);leaf.position.set(x*.52+(j?-.22:.2),1.8+j*.45,z+.12);leaf.rotation.z=j?-.85:.85;bouquet.add(leaf);
+   }
+   flowerTargets.push(flower);
+ });
+ // Sculpted folded florist paper: tapered translucent panels around the stems.
+ const paperMat=new THREE.MeshPhysicalMaterial({color:0xf5e8ed,roughness:.28,metalness:.04,transparent:true,opacity:.56,side:THREE.DoubleSide,clearcoat:.7});
+ const paperShape=new THREE.ConeGeometry(2.45,4.1,5,1,true);
+ const wrap=new THREE.Mesh(paperShape,paperMat);wrap.position.set(0,2.45,.2);wrap.rotation.y=Math.PI/5;bouquet.add(wrap);
+ const innerWrap=new THREE.Mesh(new THREE.ConeGeometry(2.12,3.55,5,1,true),new THREE.MeshPhysicalMaterial({color:0xfff6ed,transparent:true,opacity:.22,side:THREE.DoubleSide,roughness:.2}));innerWrap.position.set(0,2.7,.32);innerWrap.rotation.y=-.18;bouquet.add(innerWrap);
+ // Pink satin bow with two loops and trailing ribbon tails.
+ const ribbonMat=new THREE.MeshStandardMaterial({color:0xc96f8e,roughness:.28,metalness:.12});
+ const knot=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),ribbonMat);knot.position.set(0,1.12,1.2);bouquet.add(knot);
+ for(let s of [-1,1]){
+  const loop=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,8,18),ribbonMat);loop.position.set(s*.38,1.2,1.12);loop.scale.set(1.25,.7,.5);loop.rotation.z=s*.4;bouquet.add(loop);
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(.22,.95,.07),ribbonMat);tail.position.set(s*.2,.65,1.18);tail.rotation.z=s*.18;bouquet.add(tail);
+ }
+ bouquet.position.y=-.2;
+ let targetX=-.22,targetY=-.3,drag=false,lastX=0;
+ renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});
+ renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;targetY+=(e.clientX-lastX)*.008;lastX=e.clientX});
+ renderer.domElement.addEventListener('pointerup',()=>{drag=false});
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+ renderer.domElement.addEventListener('click',e=>{
+  pointer.x=(e.offsetX/renderer.domElement.clientWidth)*2-1;
+  pointer.y=-(e.offsetY/renderer.domElement.clientHeight)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(flowerTargets,true);
+  if(hits.length){document.getElementById('letter').classList.add('open');document.getElementById('letter').scrollIntoView({behavior:'smooth',block:'start'});}
+ });
+ function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ new ResizeObserver(resize).observe(host);resize();
+ const clock=new THREE.Clock();
+ function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();if(!drag)targetY=-.32+Math.sin(t*.48)*.42;bouquet.rotation.y+=(targetY-bouquet.rotation.y)*.045;bouquet.rotation.x=-.12+Math.sin(t*.7)*.055;bouquet.rotation.z=Math.sin(t*.48)*.035;renderer.render(scene,camera)}
+ frame();
+})();
+</script>
+</body>\n</html>\n
