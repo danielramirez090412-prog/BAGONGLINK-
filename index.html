@@ -89,6 +89,8 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
 #three-bouquet{position:absolute;z-index:3;left:50%;top:0;width:min(440px,100%);height:410px;transform:translateX(-50%);touch-action:pan-y}
 #three-bouquet canvas{display:block;width:100%;height:100%;outline:none}
 .real-bouquet{display:none!important}
+#three-bouquet canvas{display:block;width:100%;height:100%;outline:none;background:transparent!important}
+#three-bouquet iframe{display:none!important}
 .tap-hint{z-index:5}
 @media(max-width:480px){#three-bouquet{height:340px}}
 
@@ -236,7 +238,7 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  <p class="tap-hint">✧ Tap the tilted center flower to open your letter ✧</p>
  <div class="garden-scene" aria-label="A layered 3D bouquet of fifteen pixel-shaded tulips, wrapped in translucent florist paper and tied with a pink ribbon; the entire bouquet slowly rocks and rotates in perspective">
   <div class="halo"></div><div class="glow"></div>
-  <div id="three-bouquet" aria-label="Rotating artist-made 3D bouquet"><iframe id="bouquet-frame" title="Rotating 3D bouquet" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe><button id="open-letter" class="bouquet-hotspot" type="button" aria-label="Open your letter"><span class="sr-only">Open your letter</span></button></div>
+  <div id="three-bouquet" aria-label="Transparent 3D rose bouquet"><canvas id="bouquet-canvas" aria-label="Slowly rotating 3D rose bouquet"></canvas><button id="open-letter" class="bouquet-hotspot" type="button" aria-label="Open your letter"><span class="sr-only">Open your letter</span></button></div>
   <div class="real-bouquet">
    <svg class="bouquet-stems" viewBox="0 0 360 390" aria-hidden="true"><defs><linearGradient id="leafTone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5ca83"/><stop offset=".48" stop-color="#548b60"/><stop offset="1" stop-color="#254e3c"/></linearGradient></defs>
    <path class="stemline" style="animation-delay:.2s" d="M180 330 Q116 245 50 78"/><path class="stemline" style="animation-delay:.28s" d="M180 330 Q130 230 86 51"/><path class="stemline" style="animation-delay:.36s" d="M180 330 Q145 205 126 34"/><path class="stemline" style="animation-delay:.44s" d="M180 330 Q165 200 170 25"/><path class="stemline" style="animation-delay:.52s" d="M180 330 Q195 200 214 38"/><path class="stemline" style="animation-delay:.6s" d="M180 330 Q230 230 254 58"/><path class="stemline" style="animation-delay:.68s" d="M180 330 Q250 245 291 86"/><path class="stemline" style="animation-delay:.76s" d="M180 330 Q115 245 72 121"/><path class="stemline" style="animation-delay:.84s" d="M180 330 Q140 235 112 102"/><path class="stemline" style="animation-delay:.92s" d="M180 330 Q160 220 158 91"/><path class="stemline" style="animation-delay:1s" d="M180 330 Q190 220 204 98"/><path class="stemline" style="animation-delay:1.08s" d="M180 330 Q220 245 247 119"/><path class="stemline" style="animation-delay:1.16s" d="M180 330 Q140 260 103 159"/><path class="stemline" style="animation-delay:1.24s" d="M180 330 Q165 250 153 147"/><path class="stemline" style="animation-delay:1.32s" d="M180 330 Q195 255 205 158"/>
@@ -262,7 +264,46 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  <p class="endnote">May every little wish find its way to you ✧</p>
  <p class="model-credit">3D model by icecool · CC BY 4.0</p>
 </main>
-<script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+(() => {
+ const host=document.getElementById('three-bouquet'), canvas=document.getElementById('bouquet-canvas');
+ if(!host||!canvas) return;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ renderer.setClearColor(0x000000,0); renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
+ const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(34,1,0.1,100);
+ camera.position.set(0,0,4.4);
+ scene.add(new THREE.HemisphereLight(0xffe8f2,0x241a32,2.0));
+ const key=new THREE.DirectionalLight(0xffe6d2,3.0); key.position.set(-3,5,5); scene.add(key);
+ const fill=new THREE.DirectionalLight(0xcbb9ff,1.7); fill.position.set(4,1,-3); scene.add(fill);
+ const rim=new THREE.PointLight(0xffc9dc,16,12); rim.position.set(0,2,2.5); scene.add(rim);
+ const pivot=new THREE.Group(); scene.add(pivot); let ready=false;
+ new GLTFLoader().load('https://cdn.mint.gg/owned-artifacts/cf393c1bc39dcb7fc12363a8bb69fa7e302248b030c7efda864f4322b05517da',gltf=>{
+  const model=gltf.scene, box=new THREE.Box3().setFromObject(model);
+  const center=box.getCenter(new THREE.Vector3()), size=box.getSize(new THREE.Vector3());
+  model.position.sub(center); pivot.add(model); pivot.scale.setScalar(2.65/Math.max(size.x,size.y,size.z));
+  pivot.rotation.set(0.13,-0.28,-0.09); ready=true; resize();
+ },undefined,error=>{console.error('Bouquet model failed to load',error);host.dataset.modelError='true';});
+ function resize(){
+  const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.position.z=w<480?4.9:4.35; camera.updateProjectionMatrix();
+ }
+ new ResizeObserver(resize).observe(host); resize();
+ window.startBouquetViewer=()=>{};
+ const clock=new THREE.Clock();
+ function animate(){
+  requestAnimationFrame(animate); const t=clock.getElapsedTime();
+  if(ready){pivot.rotation.y=-0.28+Math.sin(t*0.38)*0.48;pivot.rotation.x=0.13+Math.sin(t*0.25)*0.045;pivot.rotation.z=-0.09+Math.sin(t*0.32)*0.035;pivot.position.y=Math.sin(t*0.7)*0.035;}
+  renderer.render(scene,camera);
+ }
+ animate();
+})();
+</script>
+
 <script>
 (function(){
  const gate=document.getElementById('gate');
@@ -273,84 +314,8 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
  const letter=document.getElementById('letter');
  const flower=document.getElementById('open-letter');
  let bouquetStarted=false;
- function recolorBouquetWrap(api){
-  api.getMaterialList(function(err,materials){
-   if(err||!Array.isArray(materials)) return;
-   const wrapPattern=/(wrap|wrapping|wrapper|paper|pack|sleeve|bag|cover|fold|foil|envelope)/i;
-   let targets=materials.filter(function(m){return wrapPattern.test((m.name||''));});
-   if(!targets.length){
-    const neutral=[];
-    materials.forEach(function(m){
-     const channels=m.channels||{};
-     ['AlbedoPBR','DiffusePBR','DiffuseColor'].forEach(function(key){
-      const ch=channels[key], color=ch&&ch.color;
-      if(Array.isArray(color)&&color.length>=3){
-       const hi=Math.max(color[0],color[1],color[2]);
-       const lo=Math.min(color[0],color[1],color[2]);
-       if(hi>.68&&(hi-lo)<.15) neutral.push(m);
-      }
-     });
-    });
-    targets=Array.from(new Set(neutral));
-    if(targets.length>2) targets=targets.sort(function(a,b){
-     const score=function(m){
-      const c=m.channels||{}, ch=c.AlbedoPBR||c.DiffusePBR||c.DiffuseColor||{};
-      const v=ch.color||[0,0,0]; return Math.min(v[0],v[1],v[2]);
-     };
-     return score(b)-score(a);
-    }).slice(0,1);
-   }
-   targets.forEach(function(material){
-    const channels=material.channels||{};
-    let changed=false;
-    ['AlbedoPBR','DiffusePBR','DiffuseColor'].forEach(function(key){
-     const channel=channels[key];
-     if(channel && channel.enable!==false){
-      channel.enable=true;
-      channel.color=[0.96,0.70,0.18];
-      if(channel.texture) delete channel.texture;
-      changed=true;
-     }
-    });
-    if(changed) api.setMaterial(material,function(){});
-   });
-  });
- }
- function hideStudioNodes(api){
-  const unwanted=/(^|[ _-])(background|backdrop|ground|floor|plane|studio|stage|platform|display.?stand|cyclorama)([ _-]|$)/i;
-  api.getNodeMap(function(err,nodeMap){
-   if(err||!nodeMap) return;
-   Object.keys(nodeMap).forEach(function(key){
-    const node=nodeMap[key];
-    if(node && unwanted.test(String(node.name||""))){
-     try{api.hide(node.instanceID,function(){});}catch(e){}
-    }
-   });
-  });
- }
- function startBouquetViewer(){
-  if(bouquetStarted) return;
-  bouquetStarted=true;
-  const frame=document.getElementById("bouquet-frame");
-  const modelId="1f48b06038554535b6f39297d2208cfa";
-  if(!window.Sketchfab) return;
-  const client=new Sketchfab(frame);
-  client.init(modelId,{
-   autostart:1,autospin:0.16,transparent:1,
-   ui_controls:0,ui_infos:0,ui_help:0,ui_settings:0,
-   ui_watermark:0,ui_watermark_link:0,dnt:1,
-   success:function(api){
-    api.addEventListener("viewerready",function(){
-     try{api.setBackground({transparent:true},function(){});}catch(e){}
-     hideStudioNodes(api);
-     recolorBouquetWrap(api);
-     try{api.start();}catch(e){}
-    });
-   },
-   error:function(){frame.style.display="none";}
-  });
- }
- function unlock(e){
+ function startBouquetViewer(){ if(window.startBouquetViewer) window.startBouquetViewer(); }
+  function unlock(e){
   e.preventDefault();
   if(pass.value==='KandK'){
    gate.style.opacity='0';
