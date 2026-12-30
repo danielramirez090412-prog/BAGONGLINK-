@@ -212,6 +212,14 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
 #open-letter{position:absolute;z-index:30;left:50%;top:19%;width:92px;height:105px;transform:translateX(-50%);border:0;background:transparent;opacity:0;cursor:pointer;touch-action:manipulation}
 #open-letter:focus-visible{opacity:.18;outline:2px solid #ffe9b2;border-radius:50%}
 
+
+/* Final 3D bouquet polish */
+#three-bouquet{filter:drop-shadow(0 18px 24px #05030c66);background:transparent!important}
+#three-bouquet:before{content:"";position:absolute;z-index:0;left:50%;top:49%;width:82%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#d9a8d51c 0,#9f79b20b 48%,transparent 72%);filter:blur(24px)}
+#bouquet-canvas{position:relative;z-index:1}
+#three-bouquet #open-letter{z-index:4}
+.model-credit{display:none!important}
+
 </style>
 </head>
 <body>
@@ -262,7 +270,7 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
   <button id="close" type="button">Close letter</button>
  </article>
  <p class="endnote">May every little wish find its way to you ✧</p>
- <p class="model-credit">3D model by icecool · CC BY 4.0</p>
+ 
 </main>
 
 <script type="importmap">
@@ -271,36 +279,149 @@ h1{margin:0;font-size:clamp(31px,8vw,44px);font-weight:normal;letter-spacing:.02
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
 (() => {
- const host=document.getElementById('three-bouquet'), canvas=document.getElementById('bouquet-canvas');
+ const host=document.getElementById('three-bouquet');
+ const canvas=document.getElementById('bouquet-canvas');
  if(!host||!canvas) return;
+
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
- renderer.setClearColor(0x000000,0); renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
- const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(34,1,0.1,100);
- camera.position.set(0,0,4.4);
- scene.add(new THREE.HemisphereLight(0xffe8f2,0x241a32,2.0));
- const key=new THREE.DirectionalLight(0xffe6d2,3.0); key.position.set(-3,5,5); scene.add(key);
- const fill=new THREE.DirectionalLight(0xcbb9ff,1.7); fill.position.set(4,1,-3); scene.add(fill);
- const rim=new THREE.PointLight(0xffc9dc,16,12); rim.position.set(0,2,2.5); scene.add(rim);
- const pivot=new THREE.Group(); scene.add(pivot); let ready=false;
- new GLTFLoader().load('https://cdn.mint.gg/owned-artifacts/cf393c1bc39dcb7fc12363a8bb69fa7e302248b030c7efda864f4322b05517da',gltf=>{
-  const model=gltf.scene, box=new THREE.Box3().setFromObject(model);
-  const center=box.getCenter(new THREE.Vector3()), size=box.getSize(new THREE.Vector3());
-  model.position.sub(center); pivot.add(model); pivot.scale.setScalar(2.65/Math.max(size.x,size.y,size.z));
-  pivot.rotation.set(0.13,-0.28,-0.09); ready=true; resize();
- },undefined,error=>{console.error('Bouquet model failed to load',error);host.dataset.modelError='true';const msg=document.createElement('div');msg.textContent='The bouquet is still loading. Please refresh in a moment.';msg.style.cssText='position:absolute;inset:45% 8% auto;text-align:center;color:#f7e8f4;font:14px sans-serif';host.appendChild(msg);});
+ renderer.setClearColor(0x000000,0);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.08;
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(34,1,0.1,100);
+ camera.position.set(0,0.02,4.95);
+
+ // A soft studio environment gives petals and wrapping believable highlights.
+ const pmrem=new THREE.PMREMGenerator(renderer);
+ const room=new RoomEnvironment();
+ const environment=pmrem.fromScene(room,0.04);
+ scene.environment=environment.texture;
+ pmrem.dispose();
+
+ scene.add(new THREE.HemisphereLight(0xffe8f2,0x241a32,1.8));
+ const key=new THREE.DirectionalLight(0xffe6d2,3.1);
+ key.position.set(-3.5,5,5);
+ key.castShadow=true;
+ key.shadow.mapSize.set(1024,1024);
+ key.shadow.camera.near=0.1;
+ key.shadow.camera.far=18;
+ key.shadow.bias=-0.00015;
+ key.shadow.normalBias=0.025;
+ scene.add(key);
+ const fill=new THREE.DirectionalLight(0xcbb9ff,1.5);
+ fill.position.set(4,1,-3);
+ scene.add(fill);
+ const rim=new THREE.PointLight(0xffc9dc,11,12);
+ rim.position.set(0,2,2.5);
+ scene.add(rim);
+ const warmBounce=new THREE.PointLight(0xffd6a6,5,9);
+ warmBounce.position.set(-2,-1,2);
+ scene.add(warmBounce);
+
+ const pivot=new THREE.Group();
+ scene.add(pivot);
+ let ready=false;
+
+ // A feathered contact shadow adds depth without introducing a floor or background.
+ const shadowMaterial=new THREE.ShaderMaterial({
+  transparent:true,
+  depthWrite:false,
+  uniforms:{shadowColor:{value:new THREE.Color(0x090511)},shadowOpacity:{value:0.34}},
+  vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'varying vec2 vUv; uniform vec3 shadowColor; uniform float shadowOpacity; void main(){float d=length((vUv-vec2(0.5))*vec2(1.0,1.65));float edge=1.0-smoothstep(0.06,0.52,d);float alpha=edge*edge*shadowOpacity;gl_FragColor=vec4(shadowColor,alpha);}'
+ });
+
+ new GLTFLoader().load(
+  'https://cdn.mint.gg/owned-artifacts/cf393c1bc39dcb7fc12363a8bb69fa7e302248b030c7efda864f4322b05517da',
+  gltf=>{
+   const model=gltf.scene;
+   const box=new THREE.Box3().setFromObject(model);
+   const center=box.getCenter(new THREE.Vector3());
+   const size=box.getSize(new THREE.Vector3());
+   model.position.sub(center);
+
+   model.traverse(node=>{
+    if(!node.isMesh) return;
+    node.castShadow=true;
+    node.receiveShadow=true;
+    const polishMaterial=material=>{
+     if(!material) return material;
+     const physical=new THREE.MeshPhysicalMaterial();
+     physical.copy(material);
+     // Restrained reflections look more natural than the source's fully metallic setting.
+     physical.metalness=0.055;
+     physical.roughness=0.7;
+     physical.clearcoat=0.18;
+     physical.clearcoatRoughness=0.58;
+     physical.sheen=0.18;
+     physical.sheenColor.set(0xf3b9ce);
+     physical.envMapIntensity=0.72;
+     physical.needsUpdate=true;
+     return physical;
+    };
+    node.material=Array.isArray(node.material)?node.material.map(polishMaterial):polishMaterial(node.material);
+    if(node.geometry && !node.geometry.attributes.normal) node.geometry.computeVertexNormals();
+   });
+
+   pivot.add(model);
+   const modelScale=2.58/Math.max(size.x,size.y,size.z);
+   pivot.scale.setScalar(modelScale);
+   pivot.rotation.set(0.16,-0.3,-0.1);
+
+   const shadowWidth=Math.max(1.45,size.x*modelScale*1.12);
+   const shadowDepth=Math.max(0.5,size.z*modelScale*0.82);
+   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(shadowWidth,shadowDepth),shadowMaterial);
+   shadow.position.set(0,-size.y*modelScale*0.49-0.035,-0.72);
+   shadow.renderOrder=0;
+   scene.add(shadow);
+
+   ready=true;
+   resize();
+  },
+  undefined,
+  error=>{
+   console.error('Bouquet model failed to load',error);
+   host.dataset.modelError='true';
+   const msg=document.createElement('div');
+   msg.textContent='The bouquet could not load. Please refresh the page.';
+   msg.style.cssText='position:absolute;inset:45% 8% auto;text-align:center;color:#f7e8f4;font:14px sans-serif';
+   host.appendChild(msg);
+  }
+ );
+
  function resize(){
-  const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.setSize(w,h,false);
-  camera.aspect=w/h; camera.position.z=w<480?4.9:4.35; camera.updateProjectionMatrix();
+  const w=Math.max(1,host.clientWidth);
+  const h=Math.max(1,host.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;
+  camera.position.z=w<480?4.95:4.55;
+  camera.updateProjectionMatrix();
  }
- new ResizeObserver(resize).observe(host); resize();
+ if('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
+ else window.addEventListener('resize',resize,{passive:true});
+ resize();
+
+ // The entire bouquet makes one slow turn while keeping a graceful tilted pose.
  window.startBouquetViewer=()=>{};
  const clock=new THREE.Clock();
  function animate(){
-  requestAnimationFrame(animate); const t=clock.getElapsedTime();
-  if(ready){pivot.rotation.y=-0.28+Math.sin(t*0.38)*0.48;pivot.rotation.x=0.13+Math.sin(t*0.25)*0.045;pivot.rotation.z=-0.09+Math.sin(t*0.32)*0.035;pivot.position.y=Math.sin(t*0.7)*0.035;}
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  if(ready){
+   pivot.rotation.y=-0.3+t*0.17+Math.sin(t*0.22)*0.035;
+   pivot.rotation.x=0.16+Math.sin(t*0.25)*0.025;
+   pivot.rotation.z=-0.1+Math.sin(t*0.24)*0.018;
+   pivot.position.y=Math.sin(t*0.62)*0.022;
+   pivot.position.x=Math.sin(t*0.31)*0.012;
+  }
   renderer.render(scene,camera);
  }
  animate();
